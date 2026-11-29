@@ -5,3 +5,7 @@ variable "env" {
 variable "base_host" {
   type = string
 }
+
+variable "region" {
+  type = string
+}
