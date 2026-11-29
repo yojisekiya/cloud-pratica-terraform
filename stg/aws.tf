@@ -96,16 +96,18 @@ module "aws_rds" {
 }
 
 # acm_cloud_pratica_com_ap_northeast_1
-module "acm_cloud_pratica_com_ap_northeast_1" {
-  source    = "../modules/aws/acm_cloud_pratica_com_ap_northeast_1"
+module "aws_acm_yojisekiya_com_ap_northeast_1" {
+  source    = "../modules/aws/acm_unit"
   base_host = local.base_host
+  region    = local.region
   env       = local.env
 }
 
 # acm_cloud_pratica_com_us_east_1
-module "acm_cloud_pratica_com_us_east_1" {
-  source    = "../modules/aws/acm_cloud_pratica_com_us_east_1"
+module "aws_acm_yojisekiya_com_us_east_1" {
+  source    = "../modules/aws/acm_unit"
   base_host = local.base_host
+  region    = "us-east-1"
   env       = local.env
 }
 
@@ -215,13 +217,99 @@ module "aws_cloudfront" {
   env        = local.env
 }
 
-## imports
-import {
-  to = module.aws_cloudfront.aws_cloudfront_distribution.slack_metrics
-  id = "E1EMXRQLV0TYZ0"
+module "aws_route53_yojisekiya_com" {
+  source    = "../modules/aws/route53_unit"
+  zone_name = local.base_host
+  records = [
+    {
+      name = "sm.${local.base_host}"
+      type = "A"
+      alias = {
+        zone_id                = module.aws_cloudfront.zone_id_us_east_1
+        name                   = "d1aq6mzmg6lxes.cloudfront.net."
+        evaluate_target_health = false
+      }
+    },
+    {
+      name = "sm-api.${local.base_host}"
+      type = "A"
+      alias = {
+        zone_id                = module.aws_alb.zone_id_ap_northeast_1
+        name                   = "dualstack.${module.aws_alb.dns_name_main}"
+        evaluate_target_health = true
+      }
+    },
+    {
+      name   = module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_name
+      values = [module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_value]
+      type   = "CNAME"
+      ttl    = "300"
+    },
+  ]
+  ses = {
+    enable      = true
+    dkim_tokens = module.aws_ses.dkim_tokens_cloud_pratica
+  }
+  env = local.env
 }
 
+## imports
+#Hosted Zone
 import {
-  to = module.aws_cloudfront.aws_cloudfront_origin_access_control.s3_slack_metrics
-  id = "EGQB2P7IXCF2G"
+  to = module.aws_route53_yojisekiya_com.aws_route53_zone.zone
+  id = "Z0850551VSW1OC9SJ4YF"
+}
+
+# ACM validation CNAME
+import {
+  to = module.aws_route53_yojisekiya_com.aws_route53_record.record["_5710176d26947a1c9c0e19cdb26f1f7c.stg.yojisekiya.com.-CNAME"]
+  id = "Z0850551VSW1OC9SJ4YF__5710176d26947a1c9c0e19cdb26f1f7c.stg.yojisekiya.com_CNAME"
+}
+
+# ALB A record
+import {
+  to = module.aws_route53_yojisekiya_com.aws_route53_record.record["sm-api.stg.yojisekiya.com-A"]
+  id = "Z0850551VSW1OC9SJ4YF_sm-api.stg.yojisekiya.com_A"
+}
+
+# CloudFront A record
+import {
+  to = module.aws_route53_yojisekiya_com.aws_route53_record.record["sm.stg.yojisekiya.com-A"]
+  id = "Z0850551VSW1OC9SJ4YF_sm.stg.yojisekiya.com_A"
+}
+
+# SES DKIM CNAME 1
+import {
+  to = module.aws_route53_yojisekiya_com.aws_route53_record.ses_dkim_cname[0]
+  id = "Z0850551VSW1OC9SJ4YF_xvnwytpjoor2q6wnml4qii4bw7xqhxtj._domainkey.stg.yojisekiya.com_CNAME"
+}
+
+# SES DKIM CNAME 2
+import {
+  to = module.aws_route53_yojisekiya_com.aws_route53_record.ses_dkim_cname[1]
+  id = "Z0850551VSW1OC9SJ4YF_uoeipb3rjob3cyi6yrrsb66awgxikoxg._domainkey.stg.yojisekiya.com_CNAME"
+}
+
+# SES DKIM CNAME 3
+import {
+  to = module.aws_route53_yojisekiya_com.aws_route53_record.ses_dkim_cname[2]
+  id = "Z0850551VSW1OC9SJ4YF_tmc6pyxi3zy4zuy2aa522kuticfpy672._domainkey.stg.yojisekiya.com_CNAME"
+}
+
+# SES DMARC TXT
+import {
+  to = module.aws_route53_yojisekiya_com.aws_route53_record.ses_dmarc_txt[0]
+  id = "Z0850551VSW1OC9SJ4YF__dmarc.stg.yojisekiya.com_TXT"
+}
+
+# SES MX
+import {
+  to = module.aws_route53_yojisekiya_com.aws_route53_record.ses_mail_mx[0]
+  id = "Z0850551VSW1OC9SJ4YF_mail.stg.yojisekiya.com_MX"
+}
+
+# SES SPF TXT
+import {
+  to = module.aws_route53_yojisekiya_com.aws_route53_record.ses_mail_txt[0]
+  id = "Z0850551VSW1OC9SJ4YF_mail.stg.yojisekiya.com_TXT"
 }
