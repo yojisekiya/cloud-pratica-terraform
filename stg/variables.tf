@@ -14,21 +14,10 @@ locals {
     module.aws_subnet.id_private_1c,
   ]
   nat_network_interface_id = module.aws_ec2.network_interface_id_nat_1a
-  alb_cidr_ipv4s = [
-    "0.0.0.0/0",
+  private_subnet_cidr_blocks = [
+    module.aws_subnet.cidr_block_private_1a,
+    module.aws_subnet.cidr_block_private_1c,
   ]
-  db_security_group_ids = {
-    slack_metrics_backend = "sg-0999d2a144e319edf"
-    bastion               = "sg-060eadaffa92ddd9d"
-    db_migrator           = "sg-0b1474357b7c9b6b1"
-  }
-  nat_cidr_blocks = [
-    "10.0.128.0/18",
-    "10.0.192.0/18"
-  ]
-  referenced_security_group_ids = {
-    alb = "sg-06673ff41409ae988"
-  }
   secrets_manager_arn = "arn:aws:secretsmanager:${local.region}:${local.account_id}:secret:db-main-instance-${local.env}-kYBcCp"
   email_identity      = "yojisekiya@gmail.com"
   iam_policy_arns = {

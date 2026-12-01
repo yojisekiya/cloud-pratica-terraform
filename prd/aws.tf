@@ -30,3 +30,11 @@ module "aws_route_table" {
   private_subnet_ids       = local.private_subnet_ids
   nat_network_interface_id = null
 }
+
+# security group
+module "aws_security_group" {
+  source                     = "../modules/aws/security_group"
+  vpc_id                     = module.aws_vpc.id_cloud_pratica
+  private_subnet_cidr_blocks = local.private_subnet_cidr_blocks
+  env                        = local.env
+}
