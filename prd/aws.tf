@@ -19,3 +19,14 @@ module "aws_internet_gateway" {
   env    = local.env
   vpc_id = module.aws_vpc.id_cloud_pratica
 }
+
+# route table
+module "aws_route_table" {
+  source                   = "../modules/aws/route_table"
+  env                      = local.env
+  vpc_id                   = module.aws_vpc.id_cloud_pratica
+  internet_gateway_id      = module.aws_internet_gateway.id_cloud_pratica
+  public_subnet_ids        = local.public_subnet_ids
+  private_subnet_ids       = local.private_subnet_ids
+  nat_network_interface_id = null
+}

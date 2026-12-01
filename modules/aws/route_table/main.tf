@@ -20,9 +20,13 @@ resource "aws_route_table_association" "public" {
 
 resource "aws_route_table" "private" {
   vpc_id = var.vpc_id
-  route {
-    cidr_block           = "0.0.0.0/0"
-    network_interface_id = var.nat_network_interface_id
+  dynamic "route" {
+    for_each = var.nat_network_interface_id != null ? [1] : []
+
+    content {
+      cidr_block           = "0.0.0.0/0"
+      network_interface_id = var.nat_network_interface_id
+    }
   }
   tags = {
     Name = "cp-rtb-private-${var.env}"
