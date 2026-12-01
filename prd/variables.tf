@@ -10,4 +10,8 @@ locals {
     module.aws_subnet.id_private_1a,
     module.aws_subnet.id_private_1c,
   ]
+  private_subnet_cidr_blocks = [
+    module.aws_subnet.cidr_block_private_1a,
+    module.aws_subnet.cidr_block_private_1c,
+  ]
 }

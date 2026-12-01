@@ -33,13 +33,10 @@ module "aws_route_table" {
 
 # security group
 module "aws_security_group" {
-  source                        = "../modules/aws/security_group"
-  vpc_id                        = module.aws_vpc.id_cloud_pratica
-  alb_cidr_ipv4s                = local.alb_cidr_ipv4s
-  db_security_group_ids         = local.db_security_group_ids
-  nat_cidr_blocks               = local.nat_cidr_blocks
-  referenced_security_group_ids = local.referenced_security_group_ids
-  env                           = local.env
+  source                     = "../modules/aws/security_group"
+  vpc_id                     = module.aws_vpc.id_cloud_pratica
+  private_subnet_cidr_blocks = local.private_subnet_cidr_blocks
+  env                        = local.env
 }
 
 # ecr
