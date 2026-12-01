@@ -16,6 +16,7 @@ module "aws_subnet" {
 # internet gateway
 module "aws_internet_gateway" {
   source = "../modules/aws/internet_gateway"
+  vpc_id = module.aws_vpc.id_cloud_pratica
   env    = local.env
 }
 
