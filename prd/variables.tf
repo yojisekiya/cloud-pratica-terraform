@@ -14,4 +14,5 @@ locals {
     module.aws_subnet.cidr_block_private_1a,
     module.aws_subnet.cidr_block_private_1c,
   ]
+  base_host = local.env == "stg" ? "stg.yojisekiya.com" : "yojisekiya.com"
 }
