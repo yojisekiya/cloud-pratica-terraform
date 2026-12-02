@@ -38,3 +38,17 @@ module "aws_security_group" {
   private_subnet_cidr_blocks = local.private_subnet_cidr_blocks
   env                        = local.env
 }
+
+# route53
+module "aws_route53_yojisekiya_com" {
+  source    = "../modules/aws/route53_unit"
+  env       = local.env
+  zone_name = local.base_host
+  records   = []
+}
+
+## import
+import {
+  to = module.aws_route53_yojisekiya_com.aws_route53_zone.zone
+  id = "Z00074091QZHKE14DRVUU"
+}
