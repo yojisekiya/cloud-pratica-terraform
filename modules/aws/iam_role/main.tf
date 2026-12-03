@@ -37,8 +37,9 @@ resource "aws_iam_role" "cp_bastion" {
 }
 
 resource "aws_iam_role_policy_attachment" "cp_bastion" {
-  for_each = var.ssm_core_policy_attachments
-
+  for_each = {
+    ssm_core = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+  }
   role       = aws_iam_role.cp_bastion.name
   policy_arn = each.value
 }
@@ -60,8 +61,9 @@ resource "aws_iam_role" "cp_nat" {
 }
 
 resource "aws_iam_role_policy_attachment" "cp_nat" {
-  for_each = var.ssm_core_policy_attachments
-
+  for_each = {
+    ssm_core = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+  }
   role       = aws_iam_role.cp_nat.name
   policy_arn = each.value
 }
@@ -84,8 +86,12 @@ resource "aws_iam_role" "ecs_task_execution" {
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_task_execution" {
-  for_each = var.ecs_task_execution_policy_attachments
-
+  for_each = {
+    task_execution  = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
+    secrets_manager = aws_iam_policy.secrets_manager_read.arn
+    s3              = "arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess"
+    cloudwatch      = "arn:aws:iam::aws:policy/CloudWatchLogsFullAccess"
+  }
   role       = aws_iam_role.ecs_task_execution.name
   policy_arn = each.value
 }
@@ -114,8 +120,13 @@ resource "aws_iam_role" "cp_slack_metrics_backend" {
 }
 
 resource "aws_iam_role_policy_attachment" "cp_slack_metrics_backend" {
-  for_each = var.cp_slack_metrics_backend_policy_attachments
-
+  for_each = {
+    cloudwatch = "arn:aws:iam::aws:policy/CloudWatchLogsFullAccess"
+    ssm_core   = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+    sqs        = aws_iam_policy.sqs_read_write.arn
+    ses        = aws_iam_policy.ses_send_email.arn
+    s3         = aws_iam_policy.s3_read.arn
+  }
   policy_arn = each.value
   role       = "cp-slack-metrics-backend-${var.env}"
 }
@@ -137,8 +148,9 @@ resource "aws_iam_role" "cp_slack_metrics_client" {
 }
 
 resource "aws_iam_role_policy_attachment" "cp_slack_metrics_client" {
-  for_each = var.cp_slack_metrics_client_policy_attachments
-
+  for_each = {
+    cloudwatch = aws_iam_policy.cloud_watch_logs_write.arn
+  }
   policy_arn = each.value
   role       = "cp-slack-metrics-client-${var.env}"
 }
@@ -160,8 +172,12 @@ resource "aws_iam_role" "cp_scheduler_slack_metrics" {
 }
 
 resource "aws_iam_role_policy_attachment" "cp_scheduler_slack_metrics" {
-  for_each = var.cp_scheduler_slack_metrics_policy_attachments
-
+  for_each = {
+    ecs_run_task          = aws_iam_policy.ecs_run_task.arn
+    pass_role_to_ecs_task = aws_iam_policy.pass_role_to_ecs_task.arn
+    batch                 = aws_iam_policy.batch_submit_job.arn
+    lambda                = aws_iam_policy.lambda_invoke.arn
+  }
   policy_arn = each.value
   role       = "cp-scheduler-slack-metrics-${var.env}"
 }
@@ -183,8 +199,11 @@ resource "aws_iam_role" "cp_scheduler_cost_cutter" {
 }
 
 resource "aws_iam_role_policy_attachment" "cp_scheduler_cost_cutter" {
-  for_each = var.cp_scheduler_cost_cutter_policy_attachments
-
+  for_each = {
+    rds = aws_iam_policy.rds_start_stop.arn
+    ecs = aws_iam_policy.ecs_write.arn
+    ec2 = aws_iam_policy.ec2_start_stop.arn
+  }
   policy_arn = each.value
   role       = "cp-scheduler-cost-cutter-${var.env}"
 }
@@ -196,7 +215,9 @@ resource "aws_iam_role" "administrator" {
       Action = "sts:AssumeRole"
       Effect = "Allow"
       Principal = {
-        AWS = "arn:aws:iam::043309350350:root"
+        "AWS" : [
+          for account_id in var.allowed_administrator_account_ids : "arn:aws:iam::${account_id}:root"
+        ]
       }
     }]
     Version = "2012-10-17"
@@ -206,8 +227,9 @@ resource "aws_iam_role" "administrator" {
 }
 
 resource "aws_iam_role_policy_attachment" "administrator" {
-  for_each = var.administrator_policy_attachments
-
+  for_each = {
+    administrator = "arn:aws:iam::aws:policy/AdministratorAccess"
+  }
   policy_arn = each.value
   role       = "administrator-${var.env}"
 }

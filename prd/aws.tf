@@ -47,8 +47,10 @@ module "aws_route53_yojisekiya_com" {
   records   = []
 }
 
-## import
-import {
-  to = module.aws_route53_yojisekiya_com.aws_route53_zone.zone
-  id = "Z00074091QZHKE14DRVUU"
+# iam role
+module "aws_iam_role" {
+  source                            = "../modules/aws/iam_role"
+  env                               = local.env
+  account_id                        = local.account_id
+  allowed_administrator_account_ids = [local.administrator_id]
 }
