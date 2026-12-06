@@ -34,6 +34,18 @@ module "cp_slack_metrics" {
       blocked_encryption_types = ["SSE-C"]
     }
   }
+  lifecycle_rule = [
+    {
+      id      = "noncurrent-version-expiration"
+      enabled = true
+      noncurrent_version_expiration = {
+        days = 90
+      }
+      filter = {
+        prefix = ""
+      }
+    }
+  ]
 }
 
 resource "aws_s3_bucket_policy" "slack_metrics" {
