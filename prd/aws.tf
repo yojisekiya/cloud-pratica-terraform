@@ -89,3 +89,9 @@ module "aws_ses" {
     domain = local.base_host
   }
 }
+
+# secrets manager
+module "aws_secrets_manager" {
+  source = "../modules/aws/secrets_manager"
+  env    = local.env
+}
