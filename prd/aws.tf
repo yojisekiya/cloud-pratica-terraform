@@ -54,3 +54,12 @@ module "aws_iam_role" {
   account_id                        = local.account_id
   allowed_administrator_account_ids = [local.administrator_id]
 }
+
+# S3
+module "aws_s3" {
+  source = "../modules/aws/s3"
+  env    = local.env
+  #   slack_metrics = {
+  #     cloudfront_distribution_arn = module.aws_cloudfront.arn_slack_metrics
+  #   }
+}

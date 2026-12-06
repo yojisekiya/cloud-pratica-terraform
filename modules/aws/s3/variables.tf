@@ -1,2 +1,9 @@
 variable "env" {}
-variable "cloudfront_distribution_arn" {}
+variable "slack_metrics" {
+  type = object({
+    cloudfront_distribution_arn = optional(string)
+  })
+  default = {
+    cloudfront_distribution_arn = null
+  }
+}
