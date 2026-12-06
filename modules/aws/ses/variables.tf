@@ -2,10 +2,8 @@ variable "env" {
   type = string
 }
 
-variable "base_host" {
-  type = string
-}
-
-variable "email_identity" {
-  type = string
+variable "cloud_pratica" {
+  type = object({
+    domain = string
+  })
 }

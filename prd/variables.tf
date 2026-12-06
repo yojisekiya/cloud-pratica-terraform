@@ -16,4 +16,5 @@ locals {
   ]
   base_host        = local.env == "stg" ? "stg.yojisekiya.com" : "yojisekiya.com"
   administrator_id = "043309350350"
+  email_identity   = "yojisekiya@gmail.com"
 }

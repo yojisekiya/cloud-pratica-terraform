@@ -60,11 +60,13 @@ module "aws_sqs" {
 
 # ses
 module "aws_ses" {
-  source         = "../modules/aws/ses"
-  base_host      = local.base_host
-  email_identity = local.email_identity
-  env            = local.env
+  source = "../modules/aws/ses"
+  env    = local.env
+  cloud_pratica = {
+    domain = local.base_host
+  }
 }
+
 
 # iam role
 module "aws_iam_role" {
