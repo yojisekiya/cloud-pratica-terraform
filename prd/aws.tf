@@ -69,3 +69,10 @@ module "aws_ecr" {
   source = "../modules/aws/ecr"
   env    = local.env
 }
+
+# sqs
+module "aws_sqs" {
+  source     = "../modules/aws/sqs"
+  env        = local.env
+  account_id = local.account_id
+}
