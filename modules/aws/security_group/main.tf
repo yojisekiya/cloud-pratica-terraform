@@ -84,6 +84,7 @@ resource "aws_vpc_security_group_egress_rule" "db_migrator" {
 resource "aws_security_group" "db" {
   name = "cp-db-${var.env}"
   tags = {
+    Env  = var.env
     Name = "cp-db-${var.env}"
   }
   vpc_id = var.vpc_id

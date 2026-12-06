@@ -198,9 +198,11 @@ module "aws_alb" {
 
 # s3
 module "aws_s3" {
-  source                      = "../modules/aws/s3"
-  cloudfront_distribution_arn = "arn:aws:cloudfront::${local.account_id}:distribution/E1EMXRQLV0TYZ0"
-  env                         = local.env
+  source = "../modules/aws/s3"
+  slack_metrics = {
+    cloudfront_distribution_arn = module.aws_cloudfront.arn_slack_metrics
+  }
+  env = local.env
 }
 
 # cloudfront
