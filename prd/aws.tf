@@ -45,6 +45,10 @@ module "aws_route53_yojisekiya_com" {
   env       = local.env
   zone_name = local.base_host
   records   = []
+  ses = {
+    enable      = true
+    dkim_tokens = module.aws_ses.dkim_tokens_cloud_pratica
+  }
 }
 
 # iam role
