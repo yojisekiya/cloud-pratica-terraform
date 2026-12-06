@@ -63,3 +63,9 @@ module "aws_s3" {
   #     cloudfront_distribution_arn = module.aws_cloudfront.arn_slack_metrics
   #   }
 }
+
+# ecr
+module "aws_ecr" {
+  source = "../modules/aws/ecr"
+  env    = local.env
+}
