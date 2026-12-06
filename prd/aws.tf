@@ -76,3 +76,12 @@ module "aws_sqs" {
   env        = local.env
   account_id = local.account_id
 }
+
+# ses
+module "aws_ses" {
+  source = "../modules/aws/ses"
+  env    = local.env
+  cloud_pratica = {
+    domain = local.base_host
+  }
+}
