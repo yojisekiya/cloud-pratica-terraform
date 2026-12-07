@@ -44,7 +44,14 @@ module "aws_route53_yojisekiya_com" {
   source    = "../modules/aws/route53_unit"
   env       = local.env
   zone_name = local.base_host
-  records   = []
+  records = [
+    {
+      name   = module.aws_acm_cloud_pratica_com_ap_northeast_1.validation_record_name
+      values = [module.aws_acm_cloud_pratica_com_ap_northeast_1.validation_record_value]
+      type   = "CNAME"
+      ttl    = "300"
+    },
+  ]
   ses = {
     enable      = true
     dkim_tokens = module.aws_ses.dkim_tokens_cloud_pratica
@@ -94,4 +101,18 @@ module "aws_ses" {
 module "aws_secrets_manager" {
   source = "../modules/aws/secrets_manager"
   env    = local.env
+}
+
+# acm_cloud_pratica_com_ap_northeast_1
+module "aws_acm_cloud_pratica_com_ap_northeast_1" {
+  source      = "../modules/aws/acm_unit"
+  domain_name = "*.${local.base_host}"
+  region      = "ap-northeast-1"
+}
+
+# acm_cloud_pratica_com_us_east_1
+module "aws_acm_cloud_pratica_com_us_east_1" {
+  source      = "../modules/aws/acm_unit"
+  domain_name = "*.${local.base_host}"
+  region      = "us-east-1"
 }

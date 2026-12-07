@@ -1,8 +1,4 @@
-variable "env" {
-  type = string
-}
-
-variable "base_host" {
+variable "domain_name" {
   type = string
 }
 
