@@ -66,7 +66,7 @@ resource "aws_cloudfront_distribution" "slack_metrics" {
     }
   }
   viewer_certificate {
-    acm_certificate_arn      = "arn:aws:acm:us-east-1:${var.account_id}:certificate/b3cfce13-6ff5-4989-bbcd-c2004ed47907"
+    acm_certificate_arn      = var.slack_metrics.acm_certificate_arn
     minimum_protocol_version = "TLSv1.2_2021"
     ssl_support_method       = "sni-only"
   }

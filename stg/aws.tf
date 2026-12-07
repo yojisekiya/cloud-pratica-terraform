@@ -91,19 +91,17 @@ module "aws_rds" {
 }
 
 # acm_cloud_pratica_com_ap_northeast_1
-module "aws_acm_yojisekiya_com_ap_northeast_1" {
-  source    = "../modules/aws/acm_unit"
-  base_host = local.base_host
-  region    = local.region
-  env       = local.env
+module "aws_acm_cloud_pratica_com_ap_northeast_1" {
+  source      = "../modules/aws/acm_unit"
+  domain_name = "*.${local.base_host}"
+  region      = "ap-northeast-1"
 }
 
 # acm_cloud_pratica_com_us_east_1
-module "aws_acm_yojisekiya_com_us_east_1" {
-  source    = "../modules/aws/acm_unit"
-  base_host = local.base_host
-  region    = "us-east-1"
-  env       = local.env
+module "aws_acm_cloud_pratica_com_us_east_1" {
+  source      = "../modules/aws/acm_unit"
+  domain_name = "*.${local.base_host}"
+  region      = "us-east-1"
 }
 
 # ecs
