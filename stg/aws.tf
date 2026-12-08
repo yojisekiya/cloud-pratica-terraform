@@ -26,9 +26,9 @@ module "aws_route_table" {
   env                      = local.env
   vpc_id                   = module.aws_vpc.id_cloud_pratica
   internet_gateway_id      = module.aws_internet_gateway.id_cloud_pratica
-  public_subnet_ids        = local.public_subnet_ids
+  nat_network_interface_id = module.aws_ec2.network_interface_id_nat_1a
   private_subnet_ids       = local.private_subnet_ids
-  nat_network_interface_id = local.nat_network_interface_id
+  public_subnet_ids        = local.public_subnet_ids
 }
 
 # security group
