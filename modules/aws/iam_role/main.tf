@@ -44,6 +44,11 @@ resource "aws_iam_role_policy_attachment" "cp_bastion" {
   policy_arn = each.value
 }
 
+resource "aws_iam_instance_profile" "cp_bastion_profile" {
+  name = "cp-bastion-${var.env}"
+  role = aws_iam_role.cp_bastion.name
+}
+
 # nat
 resource "aws_iam_role" "cp_nat" {
   assume_role_policy = jsonencode({
@@ -66,6 +71,11 @@ resource "aws_iam_role_policy_attachment" "cp_nat" {
   }
   role       = aws_iam_role.cp_nat.name
   policy_arn = each.value
+}
+
+resource "aws_iam_instance_profile" "cp_nat_profile" {
+  name = "cp-nat-${var.env}"
+  role = aws_iam_role.cp_nat.name
 }
 
 # ecs task execution
