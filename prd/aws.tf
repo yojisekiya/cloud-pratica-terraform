@@ -140,3 +140,22 @@ module "aws_acm_yojisekiya_com_us_east_1" {
   domain_name = "*.${local.base_host}"
   region      = "us-east-1"
 }
+
+# ec2
+module "aws_ec2" {
+  env              = local.env
+  source           = "../modules/aws/ec2"
+  public_subnet_id = module.aws_subnet.id_public_1a
+  bastion = {
+    ami_id               = "ami-0ea878d9a4c82e267" // stg環境で構築した踏み台サーバのAMI ID
+    iam_instance_profile = module.aws_iam_role.instance_profile_cp_bastion
+    security_group_id    = module.aws_security_group.id_bastion
+    volume_size          = 8
+  }
+  nat_1a = {
+    ami_id               = "ami-0239d1c731d4ebd73" // stg環境で構築したNATインスタンスのAMI ID
+    iam_instance_profile = module.aws_iam_role.instance_profile_cp_nat
+    security_group_id    = module.aws_security_group.id_nat
+    volume_size          = 8
+  }
+}
