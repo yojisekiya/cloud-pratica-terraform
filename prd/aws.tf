@@ -46,11 +46,35 @@ module "aws_route53_yojisekiya_com" {
   zone_name = local.base_host
   records = [
     {
-      name   = module.aws_acm_cloud_pratica_com_ap_northeast_1.validation_record_name
-      values = [module.aws_acm_cloud_pratica_com_ap_northeast_1.validation_record_value]
+      name   = module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_name
+      values = [module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_value]
       type   = "CNAME"
       ttl    = "300"
     },
+    # {
+    #   name = local.slack_metrics_host
+    #   type = "A"
+    #   alias = {
+    #     zone_id                = module.aws_cloudfront.zone_id_us_east_1
+    #     name                   = module.aws_cloudfront.domain_name_slack_metrics
+    #     evaluate_target_health = false
+    #   }
+    # },
+    # {
+    #   name = local.slack_metrics_api_host
+    #   type = "A"
+    #   alias = {
+    #     zone_id                = module.aws_alb.zone_id_ap_northeast_1
+    #     name                   = "dualstack.${module.aws_alb.dns_name_main}"
+    #     evaluate_target_health = true
+    #   }
+    # },
+    # {
+    #   name   = module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_name
+    #   values = [module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_value]
+    #   type   = "CNAME"
+    #   ttl    = "300"
+    # },
   ]
   ses = {
     enable      = true
@@ -103,15 +127,15 @@ module "aws_secrets_manager" {
   env    = local.env
 }
 
-# acm_cloud_pratica_com_ap_northeast_1
-module "aws_acm_cloud_pratica_com_ap_northeast_1" {
+# acm_yojisekiya_com_ap_northeast_1
+module "aws_acm_yojisekiya_com_ap_northeast_1" {
   source      = "../modules/aws/acm_unit"
   domain_name = "*.${local.base_host}"
   region      = "ap-northeast-1"
 }
 
-# acm_cloud_pratica_com_us_east_1
-module "aws_acm_cloud_pratica_com_us_east_1" {
+# acm_yojisekiya_com_us_east_1
+module "aws_acm_yojisekiya_com_us_east_1" {
   source      = "../modules/aws/acm_unit"
   domain_name = "*.${local.base_host}"
   region      = "us-east-1"

@@ -90,15 +90,15 @@ module "aws_rds" {
   env                = local.env
 }
 
-# acm_cloud_pratica_com_ap_northeast_1
-module "aws_acm_cloud_pratica_com_ap_northeast_1" {
+# acm_yojisekiya_com_ap_northeast_1
+module "aws_acm_yojisekiya_com_ap_northeast_1" {
   source      = "../modules/aws/acm_unit"
   domain_name = "*.${local.base_host}"
   region      = "ap-northeast-1"
 }
 
-# acm_cloud_pratica_com_us_east_1
-module "aws_acm_cloud_pratica_com_us_east_1" {
+# acm_yojisekiya_com_us_east_1
+module "aws_acm_yojisekiya_com_us_east_1" {
   source      = "../modules/aws/acm_unit"
   domain_name = "*.${local.base_host}"
   region      = "us-east-1"
@@ -207,28 +207,33 @@ module "aws_s3" {
 
 # cloudfront
 module "aws_cloudfront" {
-  source     = "../modules/aws/cloudfront"
-  base_host  = local.base_host
-  account_id = local.account_id
-  env        = local.env
+  source = "../modules/aws/cloudfront"
+  slack_metrics = {
+    aliases             = ["sm.${local.base_host}"]
+    acm_certificate_arn = module.aws_acm_yojisekiya_com_us_east_1.arn
+    amplify_domain_name = local.amplify_domain_name_slack_metrics
+    s3_domain_name      = module.aws_s3.domain_name_slack_metrics
+  }
+  env = local.env
 }
 
 # route53
 module "aws_route53_yojisekiya_com" {
   source    = "../modules/aws/route53_unit"
+  env       = local.env
   zone_name = local.base_host
   records = [
     {
-      name = "sm.${local.base_host}"
+      name = local.slack_metrics_host
       type = "A"
       alias = {
         zone_id                = module.aws_cloudfront.zone_id_us_east_1
-        name                   = "d1aq6mzmg6lxes.cloudfront.net."
+        name                   = module.aws_cloudfront.domain_name_slack_metrics
         evaluate_target_health = false
       }
     },
     {
-      name = "sm-api.${local.base_host}"
+      name = local.slack_metrics_api_host
       type = "A"
       alias = {
         zone_id                = module.aws_alb.zone_id_ap_northeast_1
@@ -247,5 +252,4 @@ module "aws_route53_yojisekiya_com" {
     enable      = true
     dkim_tokens = module.aws_ses.dkim_tokens_cloud_pratica
   }
-  env = local.env
 }
