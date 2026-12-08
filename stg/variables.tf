@@ -1,10 +1,12 @@
 locals {
-  env                    = "stg"
-  account_id             = "742248953342"
-  region                 = "ap-northeast-1"
-  base_host              = local.env == "stg" ? "stg.yojisekiya.com" : "yojisekiya.com"
-  slack_metrics_api_host = "sm-api.${local.base_host}"
-  arn_cp_config_bucket   = "$arn:aws:s3:::cp-yoji-config-${local.env}"
+  env                       = "stg"
+  account_id                = "742248953342"
+  region                    = "ap-northeast-1"
+  base_host                 = local.env == "stg" ? "stg.yojisekiya.com" : "yojisekiya.com"
+  slack_metrics_host        = "sm.${local.base_host}"
+  slack_metrics_api_host    = "sm-api.${local.base_host}"
+  slack_metrics_api_v4_host = "sm-api-v4.${local.base_host}"
+  arn_cp_config_bucket      = "$arn:aws:s3:::cp-yoji-config-${local.env}"
   public_subnet_ids = [
     module.aws_subnet.id_public_1a,
     module.aws_subnet.id_public_1c,
@@ -30,4 +32,5 @@ locals {
     security_group_ids = [module.aws_security_group.id_slack_metrics_backend]
     service_namespace  = "ecs"
   }
+  amplify_domain_name_slack_metrics = "develop.dc6aqf8yivlbn.amplifyapp.com"
 }

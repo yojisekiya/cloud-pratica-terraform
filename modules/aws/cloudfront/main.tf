@@ -1,47 +1,32 @@
 resource "aws_cloudfront_distribution" "slack_metrics" {
-  aliases         = ["sm.${var.base_host}"]
+  aliases         = var.slack_metrics.aliases
   comment         = "slack-metrics-${var.env}"
   enabled         = true
-  http_version    = "http2"
   is_ipv6_enabled = true
   price_class     = "PriceClass_All"
-  tags = {
-    Name = "slack-metrics-${var.env}"
-  }
-  tags_all = {
-    Env  = var.env
-    Name = "slack-metrics-${var.env}"
-  }
-  wait_for_deployment = true
   default_cache_behavior {
     allowed_methods          = ["GET", "HEAD"]
-    cache_policy_id          = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad"
+    cache_policy_id          = local.cache_policy_id.caching_disabled
     cached_methods           = ["GET", "HEAD"]
     compress                 = true
-    origin_request_policy_id = "b689b0a8-53d0-40ab-baf2-68738e2966ac"
-    target_origin_id         = "amplify-slack-metrics-${var.env}"
+    origin_request_policy_id = local.origin_request_policy_id.all_viewer_except_host_header
+    target_origin_id         = local.slack_metrics.origin_id_amplify
     viewer_protocol_policy   = "redirect-to-https"
-    grpc_config {
-      enabled = false
-    }
   }
   ordered_cache_behavior {
     allowed_methods        = ["GET", "HEAD"]
-    cache_policy_id        = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+    cache_policy_id        = local.cache_policy_id.caching_optimized
     cached_methods         = ["GET", "HEAD"]
     compress               = true
     path_pattern           = "/static/*"
-    target_origin_id       = "s3-slack-metrics-${var.env}"
+    target_origin_id       = local.slack_metrics.origin_id_s3
     viewer_protocol_policy = "https-only"
-    grpc_config {
-      enabled = false
-    }
   }
   origin {
     connection_attempts = 3
     connection_timeout  = 10
-    domain_name         = "develop.dc6aqf8yivlbn.amplifyapp.com"
-    origin_id           = "amplify-slack-metrics-${var.env}"
+    domain_name         = var.slack_metrics.amplify_domain_name
+    origin_id           = local.slack_metrics.origin_id_amplify
     custom_origin_config {
       http_port                = 80
       https_port               = 443
@@ -55,9 +40,9 @@ resource "aws_cloudfront_distribution" "slack_metrics" {
   origin {
     connection_attempts      = 3
     connection_timeout       = 10
-    domain_name              = "cp-slack-metrics-yoji-${var.env}.s3.ap-northeast-1.amazonaws.com"
-    origin_access_control_id = "EGQB2P7IXCF2G"
-    origin_id                = "s3-slack-metrics-${var.env}"
+    domain_name              = var.slack_metrics.s3_domain_name
+    origin_access_control_id = aws_cloudfront_origin_access_control.s3_slack_metrics.id
+    origin_id                = local.slack_metrics.origin_id_s3
   }
   restrictions {
     geo_restriction {
@@ -70,12 +55,15 @@ resource "aws_cloudfront_distribution" "slack_metrics" {
     minimum_protocol_version = "TLSv1.2_2021"
     ssl_support_method       = "sni-only"
   }
+  tags = {
+    Name = "slack-metrics-${var.env}"
+  }
 }
 
 resource "aws_cloudfront_origin_access_control" "s3_slack_metrics" {
-  description                       = "Created by CloudFront"
   name                              = "s3-slack-metrics-${var.env}"
   origin_access_control_origin_type = "s3"
   signing_behavior                  = "always"
   signing_protocol                  = "sigv4"
+  description                       = "Created by CloudFront"
 }
