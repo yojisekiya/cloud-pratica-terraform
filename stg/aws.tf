@@ -96,11 +96,16 @@ module "aws_ec2" {
 }
 
 # rds
-module "aws_rds" {
-  source             = "../modules/aws/rds"
-  account_id         = local.account_id
-  private_subnet_ids = local.private_subnet_ids
-  env                = local.env
+module "aws_rds_cp" {
+  source               = "../modules/aws/rds_unit"
+  identifier           = "cloud-pratica-${local.env}"
+  family               = "postgres18"
+  engine_version       = "18.3"
+  instance_class       = "db.t3.micro"
+  subnet_group_name    = "cp-db-subnet-group-${local.env}"
+  parameter_group_name = "default.postgres18"
+  security_group_ids   = [module.aws_security_group.id_rds]
+  private_subnet_ids   = local.private_subnet_ids
 }
 
 # acm_yojisekiya_com_ap_northeast_1
