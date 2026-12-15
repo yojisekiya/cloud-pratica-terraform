@@ -124,10 +124,17 @@ module "aws_acm_yojisekiya_com_us_east_1" {
 
 # ecs
 module "aws_ecs" {
-  source            = "../modules/aws/ecs"
-  region            = local.region
-  slack_metrics_api = local.slack_metrics_api
-  env               = local.env
+  source = "../modules/aws/ecs"
+  env    = local.env
+  slack_metrics_api = {
+    name                   = "slack-metrics-api-${local.env}"
+    task_definition        = module.aws_ecs_task_definition.arn_slack_metrics_api
+    enable_execute_command = true
+    capacity_provider      = "FARGATE_SPOT"
+    target_group_arn       = module.aws_target_group.arn_slack_metrics_api
+    security_group_ids     = [module.aws_security_group.id_slack_metrics_backend]
+    subnet_ids             = local.private_subnet_ids
+  }
 }
 
 # ecs task definitions
