@@ -1,12 +1,13 @@
 # ecs cluster
 resource "aws_ecs_cluster" "cloud_pratica_backend" {
-  name   = "cloud-pratica-backend-${var.env}"
-  region = var.region
+  name = "cloud-pratica-backend-${var.env}"
+
   configuration {
     execute_command_configuration {
       logging = "DEFAULT"
     }
   }
+
   setting {
     name  = "containerInsights"
     value = "disabled"
@@ -16,23 +17,20 @@ resource "aws_ecs_cluster" "cloud_pratica_backend" {
 # ecs cluster capacity providers
 resource "aws_ecs_cluster_capacity_providers" "cloud_pratica_backend" {
   capacity_providers = ["FARGATE", "FARGATE_SPOT"]
-  cluster_name       = "cloud-pratica-backend-${var.env}"
-  region             = var.region
+  cluster_name       = aws_ecs_cluster.cloud_pratica_backend.name
 }
 
 # ecs service
 resource "aws_ecs_service" "slack_metrics_api" {
-  availability_zone_rebalancing      = "ENABLED"
   cluster                            = aws_ecs_cluster.cloud_pratica_backend.arn
+  name                               = var.slack_metrics_api.name
+  task_definition                    = var.slack_metrics_api.task_definition
+  desired_count                      = 1
+  enable_execute_command             = var.slack_metrics_api.enable_execute_command
+  enable_ecs_managed_tags            = true
+  health_check_grace_period_seconds  = 0
   deployment_maximum_percent         = 200
   deployment_minimum_healthy_percent = 100
-  desired_count                      = 0
-  enable_ecs_managed_tags            = true
-  enable_execute_command             = true
-  name                               = var.slack_metrics_api.name
-  region                             = var.region
-  scheduling_strategy                = "REPLICA"
-  task_definition                    = var.slack_metrics_api.task_definition
   capacity_provider_strategy {
     base              = 0
     capacity_provider = var.slack_metrics_api.capacity_provider
@@ -70,7 +68,7 @@ resource "aws_ecs_service" "slack_metrics_api" {
 
 # ecs autoscaling target
 resource "aws_appautoscaling_target" "slack_metrics_api" {
-  service_namespace  = var.slack_metrics_api.service_namespace
+  service_namespace  = "ecs"
   resource_id        = "service/${aws_ecs_cluster.cloud_pratica_backend.name}/${var.slack_metrics_api.name}"
   scalable_dimension = "ecs:service:DesiredCount"
   min_capacity       = 1
@@ -84,7 +82,7 @@ resource "aws_appautoscaling_policy" "slack_metrics_api_cpu" {
   policy_type        = "TargetTrackingScaling"
   resource_id        = aws_appautoscaling_target.slack_metrics_api.resource_id
   scalable_dimension = "ecs:service:DesiredCount"
-  service_namespace  = var.slack_metrics_api.service_namespace
+  service_namespace  = "ecs"
 
   target_tracking_scaling_policy_configuration {
     disable_scale_in   = false
@@ -103,7 +101,7 @@ resource "aws_appautoscaling_policy" "slack_metrics_api_memory" {
   policy_type        = "TargetTrackingScaling"
   resource_id        = aws_appautoscaling_target.slack_metrics_api.resource_id
   scalable_dimension = "ecs:service:DesiredCount"
-  service_namespace  = var.slack_metrics_api.service_namespace
+  service_namespace  = "ecs"
 
   target_tracking_scaling_policy_configuration {
     disable_scale_in   = false
