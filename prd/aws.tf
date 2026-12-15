@@ -172,3 +172,18 @@ module "aws_rds_cp" {
   security_group_ids   = [module.aws_security_group.id_rds]
   private_subnet_ids   = local.private_subnet_ids
 }
+
+# ecs
+module "aws_ecs" {
+  source = "../modules/aws/ecs"
+  env    = local.env
+  slack_metrics_api = {
+    name                   = "slack-metrics-api-${local.env}"
+    task_definition        = "" // 空でOK
+    enable_execute_command = true
+    capacity_provider      = "FARGATE_SPOT"
+    target_group_arn       = "" // 空でOK
+    security_group_ids     = [module.aws_security_group.id_slack_metrics_backend]
+    subnet_ids             = local.private_subnet_ids
+  }
+}
