@@ -20,4 +20,5 @@ locals {
   slack_metrics_api_v4_host = "sm-api-v4.${local.base_host}"
   administrator_id          = "043309350350"
   email_identity            = "yojisekiya@gmail.com"
+  arn_cp_config_bucket      = "arn:aws:s3:::cp-yoji-config-${local.env}"
 }
