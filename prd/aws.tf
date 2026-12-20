@@ -187,3 +187,42 @@ module "aws_ecs" {
     subnet_ids             = local.private_subnet_ids
   }
 }
+
+# ecs task definitions
+module "aws_ecs_task_definition" {
+  source                               = "../modules/aws/ecs_task_definition"
+  env                                  = local.env
+  ecs_task_execution_role_arn          = module.aws_iam_role.role_arn_ecs_task_execution
+  ecs_task_role_arn_slack_metrics      = module.aws_iam_role.role_arn_cp_slack_metrics_backend
+  ecs_task_role_arn_db_migrator        = module.aws_iam_role.role_arn_cp_db_migrator
+  secrets_manager_arn_db_main_instance = module.aws_secrets_manager.arn_db_main_instance
+  ecr_url_db_migrator                  = "${module.aws_ecr.url_db_migrator}:3e282eb"
+  ecr_url_slack_metrics                = "${module.aws_ecr.url_slack_metrics}:a8244ba"
+  arn_cp_config_bucket                 = local.arn_cp_config_bucket
+  ecs_task_specs = {
+    slack_metrics_api = {
+      cpu    = 256
+      memory = 512
+    }
+    slack_metrics_batch = {
+      cpu    = 256
+      memory = 512
+    }
+    db_migrator = {
+      cpu    = 256
+      memory = 512
+    }
+    practice_ecs_calculate = {
+      cpu    = 256
+      memory = 512
+    }
+    media_compressor_compress_video = {
+      cpu    = 2048
+      memory = 4096
+    }
+    cost_api = {
+      cpu    = 512
+      memory = 1024
+    }
+  }
+}
