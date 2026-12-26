@@ -209,11 +209,10 @@ module "aws_target_group" {
 # load balancer
 module "aws_alb" {
   source = "../modules/aws/alb"
-  region = local.region
   cloud_pratica = {
     security_group_ids                 = [module.aws_security_group.id_alb_cp]
     subnet_ids                         = local.public_subnet_ids
-    certificate_arn                    = "arn:aws:acm:${local.region}:${local.account_id}:certificate/b972a7c0-9d54-4975-9e73-d0937b70467c"
+    certificate_arn                    = module.aws_acm_yojisekiya_com_ap_northeast_1.arn
     target_group_arn_slack_metrics_api = module.aws_target_group.arn_slack_metrics_api
     slack_metrics_api_host             = local.slack_metrics_api_host
   }

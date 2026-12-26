@@ -1,5 +1,4 @@
 variable "env" {}
-variable "region" {}
 variable "cloud_pratica" {
   type = object({
     security_group_ids                 = list(string)
