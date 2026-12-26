@@ -197,7 +197,7 @@ module "aws_ecs_task_definition" {
   ecs_task_role_arn_db_migrator        = module.aws_iam_role.role_arn_cp_db_migrator
   secrets_manager_arn_db_main_instance = module.aws_secrets_manager.arn_db_main_instance
   ecr_url_db_migrator                  = "${module.aws_ecr.url_db_migrator}:3e282eb"
-  ecr_url_slack_metrics                = "${module.aws_ecr.url_slack_metrics}:a8244ba"
+  ecr_url_slack_metrics                = "${module.aws_ecr.url_slack_metrics}:3e282eb"
   arn_cp_config_bucket                 = local.arn_cp_config_bucket
   ecs_task_specs = {
     slack_metrics_api = {
