@@ -226,3 +226,10 @@ module "aws_ecs_task_definition" {
     }
   }
 }
+
+# target group
+module "aws_target_group" {
+  source = "../modules/aws/target_group"
+  env    = local.env
+  vpc_id = module.aws_vpc.id_cloud_pratica
+}

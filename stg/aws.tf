@@ -202,7 +202,6 @@ module "aws_event_bridge_scheduler" {
 # target group
 module "aws_target_group" {
   source = "../modules/aws/target_group"
-  region = local.region
   vpc_id = module.aws_vpc.id_cloud_pratica
   env    = local.env
 }
