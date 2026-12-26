@@ -92,7 +92,7 @@ resource "aws_iam_role" "ecs_task_execution" {
   })
   description          = "Allows ECS tasks to call AWS services on your behalf."
   max_session_duration = 3600
-  name                 = "ecs-task-execution-stg"
+  name                 = "ecs-task-execution-${var.env}"
 }
 
 resource "aws_iam_role_policy_attachment" "ecs_task_execution" {
