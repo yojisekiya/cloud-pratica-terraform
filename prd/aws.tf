@@ -233,3 +233,16 @@ module "aws_target_group" {
   env    = local.env
   vpc_id = module.aws_vpc.id_cloud_pratica
 }
+
+# load balancer
+module "aws_alb" {
+  source = "../modules/aws/alb"
+  env    = local.env
+  cloud_pratica = {
+    security_group_ids                 = [module.aws_security_group.id_alb_cp]
+    subnet_ids                         = local.public_subnet_ids
+    certificate_arn                    = module.aws_acm_yojisekiya_com_ap_northeast_1.arn
+    target_group_arn_slack_metrics_api = module.aws_target_group.arn_slack_metrics_api
+    slack_metrics_api_host             = local.slack_metrics_api_host
+  }
+}
