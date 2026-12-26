@@ -45,12 +45,6 @@ module "aws_route53_yojisekiya_com" {
   env       = local.env
   zone_name = local.base_host
   records = [
-    {
-      name   = module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_name
-      values = [module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_value]
-      type   = "CNAME"
-      ttl    = "300"
-    },
     # {
     #   name = local.slack_metrics_host
     #   type = "A"
@@ -69,12 +63,21 @@ module "aws_route53_yojisekiya_com" {
     #     evaluate_target_health = true
     #   }
     # },
-    # {
-    #   name   = module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_name
-    #   values = [module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_value]
-    #   type   = "CNAME"
-    #   ttl    = "300"
-    # },
+    {
+      name = local.slack_metrics_api_host
+      type = "A"
+      alias = {
+        zone_id                = module.aws_alb.zone_id_ap_northeast_1
+        name                   = "dualstack.${module.aws_alb.dns_name_main}"
+        evaluate_target_health = true
+      }
+    },
+    {
+      name   = module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_name
+      values = [module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_value]
+      type   = "CNAME"
+      ttl    = "300"
+    },
   ]
   ses = {
     enable      = true
