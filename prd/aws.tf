@@ -179,10 +179,10 @@ module "aws_ecs" {
   env    = local.env
   slack_metrics_api = {
     name                   = "slack-metrics-api-${local.env}"
-    task_definition        = "" // 空でOK
+    task_definition        = module.aws_ecs_task_definition.arn_slack_metrics_api
     enable_execute_command = true
     capacity_provider      = "FARGATE_SPOT"
-    target_group_arn       = "" // 空でOK
+    target_group_arn       = module.aws_target_group.arn_slack_metrics_api
     security_group_ids     = [module.aws_security_group.id_slack_metrics_backend]
     subnet_ids             = local.private_subnet_ids
   }
