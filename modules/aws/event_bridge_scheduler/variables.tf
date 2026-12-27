@@ -1,5 +1,4 @@
 variable "env" {}
-variable "region" {}
 variable "private_subnet_ids" {
   type = list(string)
 }
@@ -18,4 +17,7 @@ variable "cost_cutter" {
     ec2_instance_ids                      = list(string)
     ecs_cluster_arn_cloud_pratica_backend = string
   })
+}
+locals {
+  rds_identifier_cloud_pratica = "cloud-pratica-${var.env}"
 }
