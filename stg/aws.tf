@@ -179,7 +179,6 @@ module "aws_ecs_task_definition" {
 # event bridge scheduler
 module "aws_event_bridge_scheduler" {
   source             = "../modules/aws/event_bridge_scheduler"
-  region             = local.region
   private_subnet_ids = local.private_subnet_ids
   slack_metrics = {
     iam_role_arn                             = module.aws_iam_role.role_arn_cp_scheduler_slack_metrics

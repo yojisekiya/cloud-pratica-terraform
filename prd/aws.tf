@@ -249,3 +249,25 @@ module "aws_alb" {
     slack_metrics_api_host             = local.slack_metrics_api_host
   }
 }
+
+# event bridge scheduler
+module "aws_event_bridge_scheduler" {
+  source             = "../modules/aws/event_bridge_scheduler"
+  env                = local.env
+  private_subnet_ids = local.private_subnet_ids
+  slack_metrics = {
+    iam_role_arn                             = module.aws_iam_role.role_arn_cp_scheduler_slack_metrics
+    ecs_cluster_arn                          = module.aws_ecs.ecs_cluster_arn_cloud_pratica_backend
+    ecs_task_definition_arn_without_revision = module.aws_ecs_task_definition.arn_without_revision_slack_metrics_batch
+    security_group_id                        = module.aws_security_group.id_slack_metrics_backend
+  }
+  cost_cutter = {
+    enable       = true
+    iam_role_arn = module.aws_iam_role.role_arn_cp_scheduler_cost_cutter
+    ec2_instance_ids = [
+      module.aws_ec2.id_nat_1a,
+      module.aws_ec2.id_bastion,
+    ]
+    ecs_cluster_arn_cloud_pratica_backend = module.aws_ecs.ecs_cluster_arn_cloud_pratica_backend
+  }
+}
