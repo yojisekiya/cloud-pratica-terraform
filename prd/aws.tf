@@ -45,24 +45,15 @@ module "aws_route53_yojisekiya_com" {
   env       = local.env
   zone_name = local.base_host
   records = [
-    # {
-    #   name = local.slack_metrics_host
-    #   type = "A"
-    #   alias = {
-    #     zone_id                = module.aws_cloudfront.zone_id_us_east_1
-    #     name                   = module.aws_cloudfront.domain_name_slack_metrics
-    #     evaluate_target_health = false
-    #   }
-    # },
-    # {
-    #   name = local.slack_metrics_api_host
-    #   type = "A"
-    #   alias = {
-    #     zone_id                = module.aws_alb.zone_id_ap_northeast_1
-    #     name                   = "dualstack.${module.aws_alb.dns_name_main}"
-    #     evaluate_target_health = true
-    #   }
-    # },
+    {
+      name = local.slack_metrics_host
+      type = "A"
+      alias = {
+        zone_id                = module.aws_cloudfront.zone_id_us_east_1
+        name                   = module.aws_cloudfront.domain_name_slack_metrics
+        evaluate_target_health = false
+      }
+    },
     {
       name = local.slack_metrics_api_host
       type = "A"
@@ -97,9 +88,9 @@ module "aws_iam_role" {
 module "aws_s3" {
   source = "../modules/aws/s3"
   env    = local.env
-  #   slack_metrics = {
-  #     cloudfront_distribution_arn = module.aws_cloudfront.arn_slack_metrics
-  #   }
+  slack_metrics = {
+    cloudfront_distribution_arn = module.aws_cloudfront.arn_slack_metrics
+  }
 }
 
 # ecr
@@ -269,5 +260,17 @@ module "aws_event_bridge_scheduler" {
       module.aws_ec2.id_bastion,
     ]
     ecs_cluster_arn_cloud_pratica_backend = module.aws_ecs.ecs_cluster_arn_cloud_pratica_backend
+  }
+}
+
+# cloudfront
+module "aws_cloudfront" {
+  env    = local.env
+  source = "../modules/aws/cloudfront"
+  slack_metrics = {
+    aliases             = ["sm.${local.base_host}"]
+    acm_certificate_arn = module.aws_acm_yojisekiya_com_us_east_1.arn
+    amplify_domain_name = local.amplify_domain_name_slack_metrics
+    s3_domain_name      = module.aws_s3.domain_name_slack_metrics
   }
 }
