@@ -22,11 +22,12 @@ module "aws_internet_gateway" {
 
 # route table
 module "aws_route_table" {
-  source                   = "../modules/aws/route_table"
-  env                      = local.env
-  vpc_id                   = module.aws_vpc.id_cloud_pratica
-  internet_gateway_id      = module.aws_internet_gateway.id_cloud_pratica
-  nat_network_interface_id = module.aws_ec2.network_interface_id_nat_1a
+  source              = "../modules/aws/route_table"
+  env                 = local.env
+  vpc_id              = module.aws_vpc.id_cloud_pratica
+  internet_gateway_id = module.aws_internet_gateway.id_cloud_pratica
+  # nat_network_interface_id = module.aws_ec2.network_interface_id_nat_1a
+  nat_network_interface_id = null
   private_subnet_ids       = local.private_subnet_ids
   public_subnet_ids        = local.public_subnet_ids
 }
@@ -77,36 +78,36 @@ module "aws_iam_role" {
 }
 
 # ec2
-module "aws_ec2" {
-  env              = local.env
-  source           = "../modules/aws/ec2"
-  public_subnet_id = module.aws_subnet.id_public_1a
-  bastion = {
-    # ami_id               = "ami-0ea878d9a4c82e267" // stg環境で構築した踏み台サーバのAMI ID
-    iam_instance_profile = module.aws_iam_role.instance_profile_cp_bastion
-    security_group_id    = module.aws_security_group.id_bastion
-    volume_size          = 8
-  }
-  nat_1a = {
-    # ami_id               = "ami-0239d1c731d4ebd73" // stg環境で構築したNATインスタンスのAMI ID
-    iam_instance_profile = module.aws_iam_role.instance_profile_cp_nat
-    security_group_id    = module.aws_security_group.id_nat
-    volume_size          = 8
-  }
-}
+# module "aws_ec2" {
+#   env              = local.env
+#   source           = "../modules/aws/ec2"
+#   public_subnet_id = module.aws_subnet.id_public_1a
+#   bastion = {
+#     # ami_id               = "ami-0ea878d9a4c82e267" // stg環境で構築した踏み台サーバのAMI ID
+#     iam_instance_profile = module.aws_iam_role.instance_profile_cp_bastion
+#     security_group_id    = module.aws_security_group.id_bastion
+#     volume_size          = 8
+#   }
+#   nat_1a = {
+#     # ami_id               = "ami-0239d1c731d4ebd73" // stg環境で構築したNATインスタンスのAMI ID
+#     iam_instance_profile = module.aws_iam_role.instance_profile_cp_nat
+#     security_group_id    = module.aws_security_group.id_nat
+#     volume_size          = 8
+#   }
+# }
 
 # rds
-module "aws_rds_cp" {
-  source               = "../modules/aws/rds_unit"
-  identifier           = "cloud-pratica-${local.env}"
-  family               = "postgres18"
-  engine_version       = "18.3"
-  instance_class       = "db.t3.micro"
-  subnet_group_name    = "cp-db-subnet-group-${local.env}"
-  parameter_group_name = "default.postgres18"
-  security_group_ids   = [module.aws_security_group.id_rds]
-  private_subnet_ids   = local.private_subnet_ids
-}
+# module "aws_rds_cp" {
+#   source               = "../modules/aws/rds_unit"
+#   identifier           = "cloud-pratica-${local.env}"
+#   family               = "postgres18"
+#   engine_version       = "18.3"
+#   instance_class       = "db.t3.micro"
+#   subnet_group_name    = "cp-db-subnet-group-${local.env}"
+#   parameter_group_name = "default.postgres18"
+#   security_group_ids   = [module.aws_security_group.id_rds]
+#   private_subnet_ids   = local.private_subnet_ids
+# }
 
 # acm_yojisekiya_com_ap_northeast_1
 module "aws_acm_yojisekiya_com_ap_northeast_1" {
@@ -190,8 +191,8 @@ module "aws_event_bridge_scheduler" {
     enable       = true
     iam_role_arn = module.aws_iam_role.role_arn_cp_scheduler_cost_cutter
     ec2_instance_ids = [
-      module.aws_ec2.id_nat_1a,
-      module.aws_ec2.id_bastion,
+      # module.aws_ec2.id_nat_1a,
+      # module.aws_ec2.id_bastion,
     ]
     ecs_cluster_arn_cloud_pratica_backend = module.aws_ecs.ecs_cluster_arn_cloud_pratica_backend
   }
@@ -206,17 +207,17 @@ module "aws_target_group" {
 }
 
 # load balancer
-module "aws_alb" {
-  source = "../modules/aws/alb"
-  cloud_pratica = {
-    security_group_ids                 = [module.aws_security_group.id_alb_cp]
-    subnet_ids                         = local.public_subnet_ids
-    certificate_arn                    = module.aws_acm_yojisekiya_com_ap_northeast_1.arn
-    target_group_arn_slack_metrics_api = module.aws_target_group.arn_slack_metrics_api
-    slack_metrics_api_host             = local.slack_metrics_api_host
-  }
-  env = local.env
-}
+# module "aws_alb" {
+#   source = "../modules/aws/alb"
+#   cloud_pratica = {
+#     security_group_ids                 = [module.aws_security_group.id_alb_cp]
+#     subnet_ids                         = local.public_subnet_ids
+#     certificate_arn                    = module.aws_acm_yojisekiya_com_ap_northeast_1.arn
+#     target_group_arn_slack_metrics_api = module.aws_target_group.arn_slack_metrics_api
+#     slack_metrics_api_host             = local.slack_metrics_api_host
+#   }
+#   env = local.env
+# }
 
 # s3
 module "aws_s3" {
@@ -254,15 +255,15 @@ module "aws_route53_yojisekiya_com" {
         evaluate_target_health = false
       }
     },
-    {
-      name = local.slack_metrics_api_host
-      type = "A"
-      alias = {
-        zone_id                = module.aws_alb.zone_id_ap_northeast_1
-        name                   = "dualstack.${module.aws_alb.dns_name_main}"
-        evaluate_target_health = true
-      }
-    },
+    # {
+    #   name = local.slack_metrics_api_host
+    #   type = "A"
+    #   alias = {
+    #     zone_id                = module.aws_alb.zone_id_ap_northeast_1
+    #     name                   = "dualstack.${module.aws_alb.dns_name_main}"
+    #     evaluate_target_health = true
+    #   }
+    # },
     {
       name   = module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_name
       values = [module.aws_acm_yojisekiya_com_ap_northeast_1.validation_record_value]

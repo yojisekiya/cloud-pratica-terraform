@@ -15,7 +15,6 @@ locals {
     module.aws_subnet.id_private_1a,
     module.aws_subnet.id_private_1c,
   ]
-  nat_network_interface_id = module.aws_ec2.network_interface_id_nat_1a
   private_subnet_cidr_blocks = [
     module.aws_subnet.cidr_block_private_1a,
     module.aws_subnet.cidr_block_private_1c,
